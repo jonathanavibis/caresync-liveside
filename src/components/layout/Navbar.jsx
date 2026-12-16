@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { HeartPulse, Menu, Sparkles, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { HeartPulse, LogOut, Menu, Sparkles, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
+import { RoleBadgeDropdown } from '@/components/layout/RoleBadgeDropdown';
+import { getDashboardPathByRole } from '@/components/shared/ProtectedRoute';
 import { cn } from '@/lib/utils';
 
 const NAV_LINKS = [
@@ -17,7 +21,20 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isLoading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  async function handleMobileLogout() {
+    try {
+      await logout();
+      setMobileOpen(false);
+      toast.success('Signed out of CareSync');
+      router.push('/');
+    } catch (err) {
+      toast.error(err.message || 'Could not log out');
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/95 backdrop-blur-md">
@@ -58,26 +75,37 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Auth actions */}
+        {/* Auth actions / Role badge dropdown */}
         <div className="hidden items-center gap-2 lg:flex">
-          <Button variant="ghost" asChild>
-            <Link href="/login">Login</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register">Register</Link>
-          </Button>
+          {isLoading ? (
+            <div className="h-9 w-36 animate-pulse rounded-full bg-muted" />
+          ) : user ? (
+            <RoleBadgeDropdown />
+          ) : (
+            <>
+              <Button variant="ghost" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/register">Register</Link>
+              </Button>
+            </>
+          )}
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground hover:bg-muted lg:hidden"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile menu controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {!isLoading && user && <RoleBadgeDropdown onNavigate={() => setMobileOpen(false)} />}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground hover:bg-muted"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile navigation drawer */}
@@ -105,14 +133,44 @@ export function Navbar() {
                 </Link>
               );
             })}
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
-              <Button variant="outline" asChild onClick={() => setMobileOpen(false)}>
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild onClick={() => setMobileOpen(false)}>
-                <Link href="/register">Register</Link>
-              </Button>
-            </div>
+
+            {!isLoading && !user && (
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
+                <Button variant="outline" asChild onClick={() => setMobileOpen(false)}>
+                  <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild onClick={() => setMobileOpen(false)}>
+                  <Link href="/register">Register</Link>
+                </Button>
+              </div>
+            )}
+
+            {!isLoading && user && (
+              <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3">
+                <Link
+                  href={getDashboardPathByRole(user.role)}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleMobileLogout}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </button>
+              </div>
+            )}
           </nav>
         </div>
       )}
