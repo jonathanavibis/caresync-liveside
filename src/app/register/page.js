@@ -31,7 +31,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('patient');
-  const [imageUrl, setImageUrl] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +64,6 @@ export default function RegisterPage() {
         email: email.trim(),
         password,
         role,
-        imageUrl: imageUrl.trim(),
       });
       toast.success(
         role === 'operator'
@@ -227,17 +225,6 @@ export default function RegisterPage() {
                   Lowercase
                 </li>
               </ul>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="reg-image">Profile Image URL (Optional)</Label>
-              <Input
-                id="reg-image"
-                type="url"
-                placeholder="https://i.ibb.co/..."
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-              />
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
