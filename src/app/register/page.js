@@ -16,7 +16,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { getDashboardPathByRole } from '@/components/shared/ProtectedRoute';
-import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -264,9 +264,9 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <GoogleSignInButton
-            label="signup_with"
-            onSuccess={(data) => router.push(getDashboardPathByRole(data.user.role))}
+          <SocialAuthButtons
+            googleLabel="signup_with"
+            onGoogleSuccess={(data) => router.push(getDashboardPathByRole(data.user.role))}
           />
 
           <p className="text-center text-sm text-muted-foreground">

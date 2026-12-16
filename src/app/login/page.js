@@ -7,7 +7,7 @@ import { Eye, EyeOff, HeartPulse, Loader2, LogIn } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { getDashboardPathByRole } from '@/components/shared/ProtectedRoute';
-import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,14 @@ function LoginForm() {
   const [error, setError] = useState('');
 
   const redirectParam = searchParams.get('redirect');
+  const oauthError = searchParams.get('error');
+
+  useEffect(() => {
+    if (oauthError) {
+      setError(oauthError);
+      toast.error(oauthError);
+    }
+  }, [oauthError]);
 
   function getPostAuthDestination(loggedInUser) {
     if (redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
@@ -138,9 +146,14 @@ function LoginForm() {
             </div>
           </div>
 
-          <GoogleSignInButton
-            label="signin_with"
-            onSuccess={(data) => router.push(getPostAuthDestination(data.user))}
+          <SocialAuthButtons
+            googleLabel="signin_with"
+            redirectPath={
+              redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+                ? redirectParam
+                : ''
+            }
+            onGoogleSuccess={(data) => router.push(getPostAuthDestination(data.user))}
           />
 
           <p className="text-center text-sm text-muted-foreground">
