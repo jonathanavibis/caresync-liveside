@@ -10,10 +10,10 @@ export function SocialAuthButtons({ onGoogleSuccess, googleLabel = 'signin_with'
     : '/api/auth/github';
 
   return (
-    <div className="space-y-3">
+    <div className="mx-auto w-full max-w-[398px] space-y-2.5">
       <GoogleSignInButton label={googleLabel} onSuccess={onGoogleSuccess} />
 
-      <Button variant="outline" className="w-full" asChild>
+      <Button variant="outline" className="h-10 w-full justify-center gap-2" asChild>
         <a href={githubHref}>
           <Github className="h-4 w-4" />
           Continue with GitHub

@@ -37,13 +37,19 @@ export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
         },
       });
 
+      const targetWidth = Math.max(
+        240,
+        Math.min(398, containerRef.current.clientWidth || 360)
+      );
+
       containerRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(containerRef.current, {
         theme: 'outline',
         size: 'large',
-        width: 360,
+        width: targetWidth,
         text: label,
         shape: 'rectangular',
+        logo_alignment: 'center',
       });
       setReady(true);
     }
