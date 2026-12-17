@@ -259,11 +259,9 @@ function ProfileContent() {
 
               <div className="w-full min-w-0 flex-1 space-y-3 text-center sm:text-left">
                 <div>
-                  <Label htmlFor="avatar-url" className="text-sm font-semibold">
-                    Profile Photo
-                  </Label>
+                  <p className="text-sm font-semibold text-foreground">Profile Photo</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Upload a JPG, PNG, or WEBP image (max 4 MB) or paste an image URL below.
+                    Upload a JPG, PNG, or WEBP image (max 4 MB).
                   </p>
                 </div>
 
@@ -300,15 +298,6 @@ function ProfileContent() {
                     </Button>
                   )}
                 </div>
-
-                <Input
-                  id="avatar-url"
-                  type="url"
-                  placeholder="https://i.ibb.co/..."
-                  value={avatarUrl}
-                  onChange={(e) => setAvatarUrl(e.target.value)}
-                  className="w-full"
-                />
               </div>
             </div>
 
