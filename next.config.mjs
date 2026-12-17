@@ -13,13 +13,14 @@ const nextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ibb.co' },
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+      { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
     ],
   },
   async rewrites() {
     const serverOrigin =
       process.env.API_SERVER_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      'http://localhost:5000';
+      'https://caresync-backend-one.vercel.app';
 
     return [
       {
