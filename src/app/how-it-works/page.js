@@ -32,9 +32,9 @@ const STEPS = [
   },
   {
     number: 'Step 03',
-    title: 'Server-Verified SSLCommerz Payment',
+    title: 'Server-Verified Stripe Payment',
     description:
-      'Pay consultation fees in BDT via SSLCommerz sandbox (cards, mobile wallets, or banking). Callbacks and IPN validate amount and currency before confirming.',
+      'Pay consultation fees securely via Stripe Hosted Checkout. Our server verifies payment status, amount, and currency directly with Stripe before confirming.',
     icon: CreditCard,
   },
   {

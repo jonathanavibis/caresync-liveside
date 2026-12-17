@@ -9,7 +9,10 @@ import {
   Building2,
   Calendar,
   Clock,
+  CreditCard,
   Languages,
+  Loader2,
+  Lock,
   MapPin,
   ShieldCheck,
   Star,
@@ -18,17 +21,24 @@ import {
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { formatBDT } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState } from '@/components/shared/StateViews';
 
 export default function DoctorDetailsPage() {
   const { id } = useParams();
+  const { user } = useAuth();
+
   const [doctor, setDoctor] = useState(null);
   const [slots, setSlots] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [selectedSlotId, setSelectedSlotId] = useState('');
+  const [symptoms, setSymptoms] = useState('');
+  const [bookingBusy, setBookingBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -61,6 +71,42 @@ export default function DoctorDetailsPage() {
     }
     return Array.from(grouped.entries());
   }, [slots]);
+
+  const selectedSlot = slots.find((s) => s._id === selectedSlotId) || null;
+
+  async function handleBookAndPay(e) {
+    e.preventDefault();
+    if (!selectedSlot) return;
+    if (!symptoms.trim()) {
+      toast.error('Please enter your symptoms or reason for consultation');
+      return;
+    }
+
+    setBookingBusy(true);
+    try {
+      const res = await apiFetch('/api/appointments', {
+        method: 'POST',
+        body: {
+          slotId: selectedSlot._id,
+          symptoms: symptoms.trim(),
+        },
+      });
+
+      if (!res.checkoutUrl) {
+        throw new Error('Stripe Checkout URL was not returned by server');
+      }
+
+      toast.success('Slot held for 15 minutes. Redirecting to Stripe Checkout...');
+      window.location.href = res.checkoutUrl;
+    } catch (err) {
+      toast.error(err.message || 'Could not reserve this slot');
+      if (err.status === 409) {
+        setSelectedSlotId('');
+        await loadDoctor();
+      }
+      setBookingBusy(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -95,8 +141,6 @@ export default function DoctorDetailsPage() {
     .join('')
     .slice(0, 2)
     .toUpperCase();
-
-  const selectedSlot = slots.find((s) => s._id === selectedSlotId) || null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -209,7 +253,10 @@ export default function DoctorDetailsPage() {
               ) : (
                 <div className="space-y-4">
                   {reviews.map((rev) => (
-                    <div key={rev._id} className="border-b border-border/70 pb-3 last:border-0 last:pb-0">
+                    <div
+                      key={rev._id}
+                      className="border-b border-border/70 pb-3 last:border-0 last:pb-0"
+                    >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold">
                           {rev.patient?.name || 'Verified Patient'}
@@ -232,7 +279,7 @@ export default function DoctorDetailsPage() {
           </Card>
         </div>
 
-        {/* Available Asia/Dhaka Slots */}
+        {/* Available Asia/Dhaka Slots + Stripe Booking Panel */}
         <div className="lg:col-span-7">
           <Card>
             <CardHeader>
@@ -241,7 +288,7 @@ export default function DoctorDetailsPage() {
                 Available Consultation Slots (Asia/Dhaka)
               </CardTitle>
               <CardDescription>
-                Select an upcoming slot to reserve a consultation.
+                Select an upcoming slot to lock it for 15 minutes and pay securely via Stripe.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -274,7 +321,9 @@ export default function DoctorDetailsPage() {
                                 {slot.startTime} - {slot.endTime}
                               </p>
                               <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                {slot.mode === 'Online' && <Video className="h-3 w-3 text-primary" />}
+                                {slot.mode === 'Online' && (
+                                  <Video className="h-3 w-3 text-primary" />
+                                )}
                                 {slot.mode}
                               </p>
                             </div>
@@ -290,26 +339,73 @@ export default function DoctorDetailsPage() {
               )}
 
               {selectedSlot && (
-                <div className="flex flex-col justify-between gap-4 rounded-xl border border-primary/30 bg-secondary/50 p-4 sm:flex-row sm:items-center">
-                  <div className="text-sm">
-                    <p className="font-semibold text-foreground">
-                      Selected: {selectedSlot.date} &middot; {selectedSlot.startTime} -{' '}
-                      {selectedSlot.endTime} ({selectedSlot.mode})
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Fee: {formatBDT(selectedSlot.fee)} &middot; 15-minute atomic hold during checkout
-                    </p>
+                <div className="space-y-4 rounded-xl border border-primary/30 bg-secondary/40 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm">
+                      <p className="font-semibold text-foreground">
+                        Selected Slot: {selectedSlot.date} &middot; {selectedSlot.startTime} -{' '}
+                        {selectedSlot.endTime} ({selectedSlot.mode})
+                      </p>
+                      <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Lock className="h-3.5 w-3.5 text-primary" />
+                        Server Fee: <strong className="text-foreground">{formatBDT(selectedSlot.fee)}</strong>{' '}
+                        &middot; 15-minute atomic hold
+                      </p>
+                    </div>
+                    <Badge variant="success">Ready for Checkout</Badge>
                   </div>
-                  <Button
-                    onClick={() =>
-                      toast.info(
-                        'Slot selected! Atomic 15-minute booking hold & SSLCommerz checkout will be active in Phase 5.'
-                      )
-                    }
-                  >
-                    <BadgeCheck className="h-4 w-4" />
-                    Proceed to Book
-                  </Button>
+
+                  {!user ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 text-sm">
+                      <span className="text-muted-foreground">
+                        Sign in as a Patient to reserve this slot and proceed to Stripe Checkout.
+                      </span>
+                      <Button asChild>
+                        <Link href={`/login?redirect=${encodeURIComponent(`/doctors/${doctor._id}`)}`}>
+                          Sign In to Book
+                        </Link>
+                      </Button>
+                    </div>
+                  ) : user.role !== 'patient' ? (
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+                      Only <strong>Patient</strong> accounts can book consultation slots. You are
+                      currently signed in as <strong className="capitalize">{user.role}</strong>.
+                    </div>
+                  ) : (
+                    <form onSubmit={handleBookAndPay} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="booking-symptoms">
+                          Symptoms &amp; Reason for Consultation
+                        </Label>
+                        <Textarea
+                          id="booking-symptoms"
+                          placeholder="Describe your current symptoms, duration, and any medications you are taking..."
+                          value={symptoms}
+                          onChange={(e) => setSymptoms(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-xs text-muted-foreground">
+                          Amount is locked from the database on the server and paid via Stripe.
+                        </p>
+                        <Button type="submit" disabled={bookingBusy}>
+                          {bookingBusy ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Creating Stripe Checkout...
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="h-4 w-4" />
+                              Hold Slot &amp; Pay {formatBDT(selectedSlot.fee)}
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
                 </div>
               )}
             </CardContent>

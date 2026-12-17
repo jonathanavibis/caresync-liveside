@@ -33,7 +33,7 @@ export default function PatientDashboardPage() {
             </CardTitle>
             <CardDescription>
               Protected patient workspace active and verified across refreshes. Full appointment
-              history, SSLCommerz receipts, and reviews will be wired in Phases 5 and 6.
+              history, Stripe receipts, and reviews will be wired in Phase 6.
             </CardDescription>
           </CardHeader>
           <CardContent>

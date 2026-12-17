@@ -43,9 +43,9 @@ const WORKFLOW_STEPS = [
   },
   {
     step: '03',
-    title: 'Confirm via SSLCommerz',
+    title: 'Confirm via Stripe',
     description:
-      'Complete payment securely in BDT with server-side transaction validation that guarantees conflict-free booking confirmation.',
+      'Complete card payment securely via Stripe Checkout with server-side verification that guarantees conflict-free booking confirmation.',
     icon: CreditCard,
   },
   {
@@ -60,7 +60,7 @@ const WORKFLOW_STEPS = [
 const TESTIMONIALS = [
   {
     quote:
-      'Booking Dr. Farhana at Dhanmondi took under two minutes. The 15-minute slot hold prevented double-booking while I paid with bKash via SSLCommerz.',
+      'Booking Dr. Farhana at Dhanmondi took under two minutes. The 15-minute slot hold prevented double-booking while I completed my Stripe Checkout payment.',
     patient: 'Nadia Sultana',
     visit: 'Cardiology · In-Person Visit',
     rating: 5,

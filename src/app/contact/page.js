@@ -34,7 +34,7 @@ const HOTLINES = [
     hours: 'Sat – Thu, 9:00 AM – 8:00 PM',
   },
   {
-    label: 'Billing & SSLCommerz Refunds',
+    label: 'Billing & Stripe Refunds',
     number: 'billing@caresync.health',
     hours: '24-hour ticket SLA',
   },
