@@ -242,39 +242,42 @@ function ProfileContent() {
         <CardContent>
           <form onSubmit={handleProfileSubmit} className="space-y-6">
             {/* Avatar row + ImgBB upload */}
-            <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/40 p-4 sm:flex-row sm:items-center">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={name || 'Profile avatar'}
-                  className="h-20 w-20 rounded-2xl border border-border object-cover"
-                />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground">
-                  {initials}
-                </div>
-              )}
-
-              <div className="flex-1 space-y-2">
-                <Label htmlFor="avatar-url">Profile Photo (ImgBB Upload or URL)</Label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Input
-                    id="avatar-url"
-                    type="url"
-                    placeholder="https://i.ibb.co/..."
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
+            <div className="flex flex-col items-center gap-5 rounded-xl border border-border bg-muted/40 p-5 sm:flex-row sm:items-center">
+              <div className="relative shrink-0">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={name || 'Profile avatar'}
+                    className="h-24 w-24 rounded-2xl border border-border bg-card object-cover shadow-xs"
                   />
-                  <label className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium hover:bg-muted">
+                ) : (
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground shadow-xs">
+                    {initials}
+                  </div>
+                )}
+              </div>
+
+              <div className="w-full min-w-0 flex-1 space-y-3 text-center sm:text-left">
+                <div>
+                  <Label htmlFor="avatar-url" className="text-sm font-semibold">
+                    Profile Photo
+                  </Label>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Upload a JPG, PNG, or WEBP image (max 4 MB) or paste an image URL below.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                  <label className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90">
                     {uploadingAvatar ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         Uploading...
                       </>
                     ) : (
                       <>
-                        <Camera className="h-4 w-4 text-primary" />
-                        Upload Image
+                        <Camera className="h-3.5 w-3.5" />
+                        Upload Photo
                       </>
                     )}
                     <input
@@ -285,7 +288,27 @@ function ProfileContent() {
                       className="hidden"
                     />
                   </label>
+
+                  {avatarUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setAvatarUrl('')}
+                    >
+                      Remove Photo
+                    </Button>
+                  )}
                 </div>
+
+                <Input
+                  id="avatar-url"
+                  type="url"
+                  placeholder="https://i.ibb.co/..."
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  className="w-full"
+                />
               </div>
             </div>
 
@@ -569,29 +592,27 @@ function ProfileContent() {
               </div>
 
               {/* Medical License Image Upload */}
-              <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
-                <Label htmlFor="op-license-url" className="flex items-center gap-2">
-                  <FileCheck2 className="h-4 w-4 text-primary" />
-                  Medical License / BMDC Certificate Image
-                </Label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Input
-                    id="op-license-url"
-                    type="url"
-                    placeholder="Upload via ImgBB or paste license image URL"
-                    value={licenseImageUrl}
-                    onChange={(e) => setLicenseImageUrl(e.target.value)}
-                    required
-                  />
-                  <label className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium hover:bg-muted">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-5">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <Label htmlFor="op-license-url" className="flex items-center gap-2">
+                      <FileCheck2 className="h-4 w-4 text-primary" />
+                      Medical License / BMDC Certificate Image
+                    </Label>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Upload a clear image of your BMDC certificate (max 4 MB) or paste its URL.
+                    </p>
+                  </div>
+
+                  <label className="inline-flex h-9 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-medium shadow-xs hover:bg-muted">
                     {uploadingLicense ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         Uploading...
                       </>
                     ) : (
                       <>
-                        <Upload className="h-4 w-4 text-primary" />
+                        <Upload className="h-3.5 w-3.5 text-primary" />
                         Upload License
                       </>
                     )}
@@ -605,9 +626,18 @@ function ProfileContent() {
                   </label>
                 </div>
 
+                <Input
+                  id="op-license-url"
+                  type="url"
+                  placeholder="https://i.ibb.co/..."
+                  value={licenseImageUrl}
+                  onChange={(e) => setLicenseImageUrl(e.target.value)}
+                  required
+                />
+
                 {licenseImageUrl && (
-                  <div className="mt-2">
-                    <p className="mb-1.5 text-xs text-muted-foreground">License preview:</p>
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">License preview:</p>
                     <img
                       src={licenseImageUrl}
                       alt="Medical license proof"
