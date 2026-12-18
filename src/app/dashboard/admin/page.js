@@ -1,44 +1,46 @@
 'use client';
 
-import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
+import { Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/shared/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { AdminDashboardView } from '@/components/dashboard/AdminDashboardView';
 
-export default function AdminDashboardPage() {
+function AdminDashboardInner() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab') || 'overview';
 
   return (
-    <ProtectedRoute allowedRoles={['admin']}>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Admin Control Console</h1>
-            <p className="text-sm text-muted-foreground">
-              Signed in as {user?.name} ({user?.email})
-            </p>
-          </div>
-          <Button asChild>
-            <Link href="/profile">Admin Profile</Link>
-          </Button>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
-              Doctor Verification, Audit &amp; Platform Overview
-            </CardTitle>
-            <CardDescription>
-              Protected admin console active and verified across refreshes. Doctor verification,
-              role governance, department management, and transaction audits will be wired in Phase 7.
-            </CardDescription>
-          </CardHeader>
-          <CardContent />
-        </Card>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Admin Governance Console
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Signed in as {user?.name} ({user?.email}) &middot; Verify doctors, audit transactions,
+          and govern platform departments.
+        </p>
       </div>
+
+      <AdminDashboardView activeTab={tab} />
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <ProtectedRoute allowedRoles={['admin']}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <AdminDashboardInner />
+      </Suspense>
     </ProtectedRoute>
   );
 }

@@ -5,15 +5,19 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   BarChart3,
+  Building2,
   CalendarCheck,
   CalendarClock,
   ClipboardList,
   CreditCard,
   Crown,
   LifeBuoy,
+  ReceiptText,
   ShieldCheck,
   Stethoscope,
+  TicketCheck,
   UserCircle,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
@@ -114,10 +118,47 @@ function DashboardSidebarNav() {
 
   const adminLinks = [
     {
-      href: '/dashboard/admin',
-      label: 'Admin Console',
+      href: '/dashboard/admin?tab=overview',
+      label: 'Overview',
       icon: ShieldCheck,
-      active: pathname === '/dashboard/admin',
+      active:
+        pathname === '/dashboard/admin' && (!currentTab || currentTab === 'overview'),
+    },
+    {
+      href: '/dashboard/admin?tab=doctors',
+      label: 'Doctors & Licenses',
+      icon: Stethoscope,
+      active: pathname === '/dashboard/admin' && currentTab === 'doctors',
+    },
+    {
+      href: '/dashboard/admin?tab=users',
+      label: 'Users & Roles',
+      icon: Users,
+      active: pathname === '/dashboard/admin' && currentTab === 'users',
+    },
+    {
+      href: '/dashboard/admin?tab=departments',
+      label: 'Departments',
+      icon: Building2,
+      active: pathname === '/dashboard/admin' && currentTab === 'departments',
+    },
+    {
+      href: '/dashboard/admin?tab=bookings',
+      label: 'All Bookings',
+      icon: CalendarCheck,
+      active: pathname === '/dashboard/admin' && currentTab === 'bookings',
+    },
+    {
+      href: '/dashboard/admin?tab=payments',
+      label: 'Transaction Audit',
+      icon: ReceiptText,
+      active: pathname === '/dashboard/admin' && currentTab === 'payments',
+    },
+    {
+      href: '/dashboard/admin?tab=tickets',
+      label: 'Support Tickets',
+      icon: TicketCheck,
+      active: pathname === '/dashboard/admin' && currentTab === 'tickets',
     },
     {
       href: '/profile',
