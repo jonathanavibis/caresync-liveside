@@ -79,11 +79,16 @@
   * {
     @apply border-border;
   }
-  html,
-  body {
+  html {
+    scroll-behavior: smooth;
     overflow-x: clip;
   }
   body {
+    overflow-x: clip;
     @apply bg-background text-foreground antialiased;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+    color: var(--foreground);
   }
 }

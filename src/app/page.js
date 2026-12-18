@@ -8,7 +8,9 @@ import {
   ArrowRight,
   CalendarCheck,
   CreditCard,
+  Crown,
   FileText,
+  Lock,
   Quote,
   Search,
   ShieldCheck,
@@ -134,8 +136,12 @@ export default function HomePage() {
   return (
     <div className="space-y-20 pb-20">
       {/* Hero Section with Search */}
-      <section className="border-b border-border bg-gradient-to-br from-secondary/80 via-background to-accent/60">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-secondary/85 via-background to-accent/60">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(var(--primary)_0.75px,transparent_0.75px)] [background-size:22px_22px]"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -197,6 +203,26 @@ export default function HomePage() {
               </Button>
             </div>
           </motion.form>
+
+          {/* Quick Trust Highlights */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5 text-primary" />
+              15-min atomic slot hold
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CreditCard className="h-3.5 w-3.5 text-primary" />
+              Server-verified Stripe checkout
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <FileText className="h-3.5 w-3.5 text-primary" />
+              PDF receipts &amp; digital Rx
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Crown className="h-3.5 w-3.5 text-primary" />
+              Up to 25% member discount
+            </span>
+          </div>
 
           {/* Quick Trust Metrics Bar */}
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -377,6 +403,41 @@ export default function HomePage() {
           </Button>
         </div>
       </section>
+      </ScrollReveal>
+
+      {/* Membership Promo Banner */}
+      <ScrollReveal>
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-r from-primary via-teal-700 to-cyan-800 p-8 text-white shadow-lg sm:p-10">
+            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+              <div className="max-w-2xl space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                  <Crown className="h-3.5 w-3.5" />
+                  CareSync Patient Memberships
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  Save 15% to 25% on Every Specialist Consultation
+                </h2>
+                <p className="text-sm leading-relaxed text-white/85">
+                  Activate <strong>CareSync Plus</strong> (30 days) or{' '}
+                  <strong>Family Care</strong> (365 days) via Stripe to unlock automatic
+                  server-calculated discounts, priority telehealth support, and full digital
+                  record archives.
+                </p>
+              </div>
+              <Button
+                size="lg"
+                variant="secondary"
+                className="shrink-0 bg-white text-teal-900 hover:bg-white/90"
+                asChild
+              >
+                <Link href="/memberships">
+                  Explore Memberships <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
       </ScrollReveal>
 
       {/* Patient Testimonials */}
