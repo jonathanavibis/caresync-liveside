@@ -3,6 +3,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { FloatingAiChatbot } from '@/components/layout/FloatingAiChatbot';
 import { Toaster } from '@/components/ui/sonner';
 
 const geistSans = Geist({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <FloatingAiChatbot />
           <Toaster />
         </AuthProvider>
       </body>
