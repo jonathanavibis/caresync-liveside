@@ -1,16 +1,25 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { BarChart3, CalendarClock, ClipboardList, Loader2 } from 'lucide-react';
+import {
+  BadgeCheck,
+  BarChart3,
+  CalendarClock,
+  ClipboardList,
+  Loader2,
+  Star,
+  Stethoscope,
+} from 'lucide-react';
 import { ProtectedRoute } from '@/components/shared/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
+import { formatBDT } from '@/lib/utils';
 import { OperatorSlotsManager } from '@/components/dashboard/OperatorSlotsManager';
 import { OperatorQueueManager } from '@/components/dashboard/OperatorQueueManager';
 import { OperatorAnalyticsPanel } from '@/components/dashboard/OperatorAnalyticsPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 function OperatorDashboardInner() {
   const { user, doctorProfile } = useAuth();
@@ -28,11 +37,13 @@ function OperatorDashboardInner() {
   }, [tabParam]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold sm:text-3xl">Operator Workspace</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Clinical Operator Console
+            </h1>
             <Badge
               variant={
                 doctorProfile?.verificationStatus === 'Verified' ? 'success' : 'warning'
@@ -42,15 +53,65 @@ function OperatorDashboardInner() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {user?.name} ({user?.email})
+            {user?.name}
+            {doctorProfile?.specialty ? ` · ${doctorProfile.specialty}` : ''}
             {doctorProfile?.registrationNumber
               ? ` · Reg: ${doctorProfile.registrationNumber}`
               : ''}
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <Link href="/profile">Verification &amp; Profile</Link>
-        </Button>
+      </div>
+
+      {/* Quick Operator Summary Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="shadow-xs">
+          <CardHeader className="pb-3">
+            <CardDescription className="flex items-center justify-between">
+              <span>Verification</span>
+              <BadgeCheck className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="text-lg">
+              {doctorProfile?.verificationStatus || 'Unverified'}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+
+        <Card className="shadow-xs">
+          <CardHeader className="pb-3">
+            <CardDescription className="flex items-center justify-between">
+              <span>Default Fee</span>
+              <Stethoscope className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="text-lg text-primary">
+              {formatBDT(doctorProfile?.consultationFee || 0)}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+
+        <Card className="shadow-xs">
+          <CardHeader className="pb-3">
+            <CardDescription className="flex items-center justify-between">
+              <span>Patient Rating</span>
+              <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            </CardDescription>
+            <CardTitle className="text-lg">
+              {Number(doctorProfile?.ratingAverage || 0).toFixed(1)} (
+              {doctorProfile?.reviewCount || 0})
+            </CardTitle>
+          </CardHeader>
+        </Card>
+
+        <Card className="shadow-xs">
+          <CardHeader className="pb-3">
+            <CardDescription className="flex items-center justify-between">
+              <span>Department</span>
+              <CalendarClock className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="truncate text-lg">
+              {doctorProfile?.department?.name || 'Not Assigned'}
+            </CardTitle>
+          </CardHeader>
+        </Card>
       </div>
 
       {/* Navigation Tabs */}

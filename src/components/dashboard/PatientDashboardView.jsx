@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarCheck,
+  CheckCircle2,
   CreditCard,
+  Crown,
   Download,
   FileText,
   Loader2,
@@ -17,17 +19,27 @@ import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { downloadClinicalNotesPdf, downloadPaymentReceiptPdf } from '@/lib/pdf';
 import { formatBDT } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState, ErrorState } from '@/components/shared/StateViews';
+import { SubscriptionPanel } from '@/components/dashboard/SubscriptionPanel';
+
+const PLAN_NAMES = {
+  free: 'Basic Plan',
+  plus_monthly: 'CareSync Plus',
+  family_annual: 'Family Care',
+};
 
 export function PatientDashboardView({ initialTab = 'appointments' }) {
-  const [activeTab, setActiveTab] = useState(
-    initialTab === 'payments' ? 'payments' : 'appointments'
-  );
+  const { user } = useAuth();
+  const normalizeTab = (t) =>
+    t === 'payments' || t === 'subscription' ? t : 'appointments';
+
+  const [activeTab, setActiveTab] = useState(() => normalizeTab(initialTab));
   const [appointments, setAppointments] = useState([]);
   const [payments, setPayments] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -43,6 +55,10 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  useEffect(() => {
+    setActiveTab(normalizeTab(initialTab));
+  }, [initialTab]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -136,6 +152,19 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
     }
   }
 
+  const confirmedCount = appointments.filter((a) =>
+    ['Confirmed', 'In-Progress'].includes(a.status)
+  ).length;
+  const completedCount = appointments.filter((a) => a.status === 'Completed').length;
+  const totalSpent = payments
+    .filter((p) => p.status === 'Paid')
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  const activeSubName =
+    user?.subscription?.status === 'active'
+      ? PLAN_NAMES[user.subscription.plan] || 'CareSync Plus'
+      : 'Basic Plan';
+
   const filteredAppointments =
     statusFilter === 'All'
       ? appointments
@@ -144,8 +173,12 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-xl bg-muted" />
-        <div className="h-56 animate-pulse rounded-xl bg-muted" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-card" />
+          ))}
+        </div>
+        <div className="h-56 animate-pulse rounded-2xl bg-card" />
       </div>
     );
   }
@@ -156,9 +189,73 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
 
   return (
     <div className="space-y-6">
+      {/* KPI Stat Strip */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="shadow-xs">
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Upcoming / Active</span>
+              <CalendarCheck className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="text-2xl">{confirmedCount}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {appointments.length} total booking{appointments.length === 1 ? '' : 's'}
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-xs">
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Completed Visits</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            </CardDescription>
+            <CardTitle className="text-2xl">{completedCount}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            With digital notes &amp; reviews
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-xs">
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>Total Paid</span>
+              <CreditCard className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="text-2xl text-primary">{formatBDT(totalSpent)}</CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground">
+            {payments.filter((p) => p.status === 'Paid').length} verified Stripe payment
+            {payments.filter((p) => p.status === 'Paid').length === 1 ? '' : 's'}
+          </CardContent>
+        </Card>
+
+        <Card className="border-primary/25 bg-secondary/30 shadow-xs">
+          <CardHeader className="pb-2">
+            <CardDescription className="flex items-center justify-between">
+              <span>CareSync Plan</span>
+              <Crown className="h-4 w-4 text-primary" />
+            </CardDescription>
+            <CardTitle className="text-xl">{activeSubName}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <button
+              type="button"
+              onClick={() => setActiveTab('subscription')}
+              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              {user?.subscription?.status === 'active'
+                ? 'Manage Membership →'
+                : 'Upgrade with Stripe →'}
+            </button>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Top Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant={activeTab === 'appointments' ? 'default' : 'outline'}
             size="sm"
@@ -175,12 +272,20 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
             <CreditCard className="h-4 w-4" />
             Payment History ({payments.length})
           </Button>
+          <Button
+            variant={activeTab === 'subscription' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setActiveTab('subscription')}
+          >
+            <Crown className="h-4 w-4" />
+            Subscription
+          </Button>
         </div>
 
         <Button size="sm" variant="secondary" asChild>
           <Link href="/doctors">
             <Stethoscope className="h-4 w-4" />
-            Book New Specialist
+            Book Specialist
           </Link>
         </Button>
       </div>
@@ -510,6 +615,8 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
           </CardContent>
         </Card>
       )}
+
+      {activeTab === 'subscription' && <SubscriptionPanel />}
     </div>
   );
 }

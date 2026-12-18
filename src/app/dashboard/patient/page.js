@@ -1,13 +1,11 @@
 'use client';
 
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/shared/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
 import { PatientDashboardView } from '@/components/dashboard/PatientDashboardView';
-import { Button } from '@/components/ui/button';
 
 function PatientDashboardInner() {
   const { user } = useAuth();
@@ -15,17 +13,14 @@ function PatientDashboardInner() {
   const tab = searchParams.get('tab') || 'appointments';
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Patient Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
-            Signed in as {user?.name} ({user?.email})
-          </p>
-        </div>
-        <Button variant="outline" asChild>
-          <Link href="/profile">Edit Profile &amp; Medical History</Link>
-        </Button>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Welcome back, {user?.name?.split(' ')[0] || 'Patient'}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Manage your specialist consultations, Stripe receipts, and CareSync membership.
+        </p>
       </div>
 
       <PatientDashboardView initialTab={tab} />
