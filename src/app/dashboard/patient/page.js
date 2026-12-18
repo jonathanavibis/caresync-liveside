@@ -1,51 +1,50 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { CalendarCheck, HeartPulse } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/shared/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PatientDashboardView } from '@/components/dashboard/PatientDashboardView';
 import { Button } from '@/components/ui/button';
 
-export default function PatientDashboardPage() {
+function PatientDashboardInner() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab') || 'appointments';
 
   return (
-    <ProtectedRoute allowedRoles={['patient']}>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Patient Dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              Signed in as {user?.name} ({user?.email})
-            </p>
-          </div>
-          <Button asChild>
-            <Link href="/profile">Edit Profile</Link>
-          </Button>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl">Patient Dashboard</h1>
+          <p className="text-sm text-muted-foreground">
+            Signed in as {user?.name} ({user?.email})
+          </p>
         </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarCheck className="h-5 w-5 text-primary" />
-              Appointments, Receipts &amp; Reviews
-            </CardTitle>
-            <CardDescription>
-              Protected patient workspace active and verified across refreshes. Full appointment
-              history, Stripe receipts, and reviews will be wired in Phase 6.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" asChild>
-              <Link href="/">
-                <HeartPulse className="h-4 w-4" />
-                Browse CareSync Home
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <Button variant="outline" asChild>
+          <Link href="/profile">Edit Profile &amp; Medical History</Link>
+        </Button>
       </div>
+
+      <PatientDashboardView initialTab={tab} />
+    </div>
+  );
+}
+
+export default function PatientDashboardPage() {
+  return (
+    <ProtectedRoute allowedRoles={['patient']}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <PatientDashboardInner />
+      </Suspense>
     </ProtectedRoute>
   );
 }
