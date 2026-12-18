@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { RoleBadgeDropdown } from '@/components/layout/RoleBadgeDropdown';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { getDashboardPathByRole } from '@/components/shared/ProtectedRoute';
 import { cn } from '@/lib/utils';
 
@@ -78,6 +79,7 @@ export function Navbar() {
 
         {/* Auth actions / Role badge dropdown */}
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {isLoading ? (
             <div className="h-9 w-36 animate-pulse rounded-full bg-muted" />
           ) : user ? (
@@ -96,6 +98,7 @@ export function Navbar() {
 
         {/* Mobile menu controls */}
         <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
           {!isLoading && user && <RoleBadgeDropdown onNavigate={() => setMobileOpen(false)} />}
           <button
             type="button"
