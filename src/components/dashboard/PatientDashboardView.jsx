@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   CalendarCheck,
   CheckCircle2,
@@ -26,20 +27,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState, ErrorState } from '@/components/shared/StateViews';
-import { SubscriptionPanel } from '@/components/dashboard/SubscriptionPanel';
+import { MembershipPanel } from '@/components/dashboard/MembershipPanel';
 
 const PLAN_NAMES = {
-  free: 'Basic Plan',
+  free: 'CareSync Basic',
   plus_monthly: 'CareSync Plus',
-  family_annual: 'Family Care',
+  family_annual: 'CareSync Family Care',
 };
+
+const BASIC_FACILITIES = [
+  'Book BMDC-verified specialists across 6 departments',
+  '15-minute atomic slot reservation during checkout',
+  'Downloadable Stripe PDF payment receipts',
+  'Standard CareSync support ticket desk',
+];
 
 export function PatientDashboardView({ initialTab = 'appointments' }) {
   const { user } = useAuth();
-  const normalizeTab = (t) =>
-    t === 'payments' || t === 'subscription' ? t : 'appointments';
+  const router = useRouter();
+  const activeTab =
+    initialTab === 'payments' || initialTab === 'membership' ? initialTab : 'appointments';
 
-  const [activeTab, setActiveTab] = useState(() => normalizeTab(initialTab));
   const [appointments, setAppointments] = useState([]);
   const [payments, setPayments] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -55,10 +63,6 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
-
-  useEffect(() => {
-    setActiveTab(normalizeTab(initialTab));
-  }, [initialTab]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -160,10 +164,15 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
     .filter((p) => p.status === 'Paid')
     .reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
-  const activeSubName =
-    user?.subscription?.status === 'active'
-      ? PLAN_NAMES[user.subscription.plan] || 'CareSync Plus'
-      : 'Basic Plan';
+  const m = user?.membership;
+  const isExpired =
+    m?.status === 'expired' ||
+    (m?.status === 'active' && m?.expiresAt && new Date(m.expiresAt) <= new Date());
+  const isPaidActive = m?.status === 'active' && m?.plan && m.plan !== 'free' && !isExpired;
+  const activePlanName = isPaidActive
+    ? m?.planName || PLAN_NAMES[m.plan] || 'CareSync Plus'
+    : 'CareSync Basic';
+  const activeFacilities = isPaidActive ? m?.facilities || [] : BASIC_FACILITIES;
 
   const filteredAppointments =
     statusFilter === 'All'
@@ -234,82 +243,104 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
         <Card className="border-primary/25 bg-secondary/30 shadow-xs">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between">
-              <span>CareSync Plan</span>
+              <span>Membership Plan</span>
               <Crown className="h-4 w-4 text-primary" />
             </CardDescription>
-            <CardTitle className="text-xl">{activeSubName}</CardTitle>
+            <CardTitle className="text-lg">
+              {isExpired ? 'Expired Plan' : activePlanName}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-1 text-xs">
+            {isPaidActive && m?.expiresAt && (
+              <p className="text-muted-foreground">
+                Expires {new Date(m.expiresAt).toLocaleDateString('en-GB')}
+              </p>
+            )}
             <button
               type="button"
-              onClick={() => setActiveTab('subscription')}
-              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+              onClick={() => router.push('/dashboard/patient?tab=membership')}
+              className="font-semibold text-primary hover:underline cursor-pointer"
             >
-              {user?.subscription?.status === 'active'
-                ? 'Manage Membership →'
-                : 'Upgrade with Stripe →'}
+              {isPaidActive ? 'View Membership & Perks →' : 'Upgrade Membership →'}
             </button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Top Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={activeTab === 'appointments' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setActiveTab('appointments')}
-          >
-            <CalendarCheck className="h-4 w-4" />
-            Appointments ({appointments.length})
-          </Button>
-          <Button
-            variant={activeTab === 'payments' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setActiveTab('payments')}
-          >
-            <CreditCard className="h-4 w-4" />
-            Payment History ({payments.length})
-          </Button>
-          <Button
-            variant={activeTab === 'subscription' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setActiveTab('subscription')}
-          >
-            <Crown className="h-4 w-4" />
-            Subscription
-          </Button>
-        </div>
-
-        <Button size="sm" variant="secondary" asChild>
-          <Link href="/doctors">
-            <Stethoscope className="h-4 w-4" />
-            Book Specialist
-          </Link>
-        </Button>
-      </div>
-
       {activeTab === 'appointments' && (
         <div className="space-y-5">
-          {/* Status Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {['All', 'Pending', 'Confirmed', 'In-Progress', 'Completed', 'Cancelled'].map(
-              (st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                    statusFilter === st
-                      ? 'border-primary bg-secondary text-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  {st}
-                </button>
-              )
-            )}
+          {/* Active Membership & Included Facilities Summary on Dashboard */}
+          <Card className="border-border bg-card shadow-xs">
+            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={isPaidActive ? 'success' : isExpired ? 'warning' : 'secondary'}>
+                    <Crown className="h-3 w-3" />
+                    {isPaidActive
+                      ? `${activePlanName} (${m?.discountPercent || 0}% Off)`
+                      : isExpired
+                        ? 'Membership Expired — Standard Rates'
+                        : 'CareSync Basic Membership'}
+                  </Badge>
+                  {isPaidActive && m?.expiresAt && (
+                    <span className="text-xs text-muted-foreground">
+                      Valid until{' '}
+                      <strong className="text-foreground">
+                        {new Date(m.expiresAt).toLocaleDateString('en-GB')}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid gap-1.5 pt-1 sm:grid-cols-2">
+                  {activeFacilities.map((fac) => (
+                    <div key={fac} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span>{fac}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                onClick={() => router.push('/dashboard/patient?tab=membership')}
+              >
+                <Crown className="h-3.5 w-3.5 text-primary" />
+                {isPaidActive ? 'Manage Membership' : 'Explore Membership Plans'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Status Filter Pills + Book CTA */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {['All', 'Pending', 'Confirmed', 'In-Progress', 'Completed', 'Cancelled'].map(
+                (st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                      statusFilter === st
+                        ? 'border-primary bg-secondary text-primary'
+                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                )
+              )}
+            </div>
+
+            <Button size="sm" variant="secondary" asChild>
+              <Link href="/doctors">
+                <Stethoscope className="h-4 w-4" />
+                Book Specialist
+              </Link>
+            </Button>
           </div>
 
           {filteredAppointments.length === 0 ? (
@@ -318,7 +349,7 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
               title="No appointments found"
               description="Book a verified specialist from our directory to schedule your next In-Person or Online visit."
               actionLabel="Find Specialists"
-              onAction={() => (window.location.href = '/doctors')}
+              onAction={() => router.push('/doctors')}
             />
           ) : (
             <div className="space-y-4">
@@ -355,10 +386,25 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
                         </div>
 
                         <div className="text-left sm:text-right">
-                          <p className="text-lg font-bold text-primary">
-                            {formatBDT(appt.feeSnapshot)}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
+                          {appt.discountAmount > 0 ? (
+                            <div className="space-y-0.5">
+                              <p className="text-xs text-muted-foreground line-through">
+                                {formatBDT(appt.originalFee)}
+                              </p>
+                              <p className="text-lg font-bold text-primary">
+                                {formatBDT(appt.feeSnapshot)}
+                              </p>
+                              <p className="text-[11px] font-medium text-emerald-600">
+                                {appt.discountPercent}% Member Discount (-
+                                {formatBDT(appt.discountAmount)})
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="text-lg font-bold text-primary">
+                              {formatBDT(appt.feeSnapshot)}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs text-muted-foreground">
                             {appt.slot?.date} &middot; {appt.slot?.startTime} -{' '}
                             {appt.slot?.endTime} (Asia/Dhaka)
                           </p>
@@ -616,7 +662,9 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
         </Card>
       )}
 
-      {activeTab === 'subscription' && <SubscriptionPanel />}
+      {activeTab === 'membership' && (
+        <MembershipPanel returnBasePath="/dashboard/patient?tab=membership" />
+      )}
     </div>
   );
 }

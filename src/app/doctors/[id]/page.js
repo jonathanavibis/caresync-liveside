@@ -37,6 +37,8 @@ export default function DoctorDetailsPage() {
   const [slots, setSlots] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [selectedSlotId, setSelectedSlotId] = useState('');
+  const [pricePreview, setPricePreview] = useState(null);
+  const [loadingPrice, setLoadingPrice] = useState(false);
   const [symptoms, setSymptoms] = useState('');
   const [bookingBusy, setBookingBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -73,6 +75,30 @@ export default function DoctorDetailsPage() {
   }, [slots]);
 
   const selectedSlot = slots.find((s) => s._id === selectedSlotId) || null;
+
+  useEffect(() => {
+    if (!selectedSlotId || user?.role !== 'patient') {
+      setPricePreview(null);
+      return;
+    }
+
+    let active = true;
+    setLoadingPrice(true);
+    apiFetch(`/api/appointments/price-preview?slotId=${selectedSlotId}`)
+      .then((res) => {
+        if (active) setPricePreview(res.pricing || null);
+      })
+      .catch(() => {
+        if (active) setPricePreview(null);
+      })
+      .finally(() => {
+        if (active) setLoadingPrice(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedSlotId, user?.role]);
 
   async function handleBookAndPay(e) {
     e.preventDefault();
@@ -386,11 +412,44 @@ export default function DoctorDetailsPage() {
                         />
                       </div>
 
+                      <div className="rounded-lg border border-border bg-card p-3.5 text-sm">
+                        {loadingPrice ? (
+                          <p className="text-xs text-muted-foreground">
+                            Calculating fee and checking active membership discount...
+                          </p>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <span>Original Consultation Fee</span>
+                              <span>
+                                {formatBDT(pricePreview?.originalFee ?? selectedSlot.fee)}
+                              </span>
+                            </div>
+                            {pricePreview?.discountAmount > 0 && (
+                              <div className="flex items-center justify-between text-xs font-medium text-emerald-600">
+                                <span>
+                                  {pricePreview.membershipPlanName} Discount (
+                                  {pricePreview.discountPercent}%)
+                                </span>
+                                <span>-{formatBDT(pricePreview.discountAmount)}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center justify-between border-t border-border pt-1.5 font-bold text-foreground">
+                              <span>Final Payable Price</span>
+                              <span className="text-primary">
+                                {formatBDT(pricePreview?.finalFee ?? selectedSlot.fee)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-xs text-muted-foreground">
-                          Amount is locked from the database on the server and paid via Stripe.
+                          Amount &amp; membership discount are verified on the server and charged in
+                          Stripe.
                         </p>
-                        <Button type="submit" disabled={bookingBusy}>
+                        <Button type="submit" disabled={bookingBusy || loadingPrice}>
                           {bookingBusy ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -399,7 +458,8 @@ export default function DoctorDetailsPage() {
                           ) : (
                             <>
                               <CreditCard className="h-4 w-4" />
-                              Hold Slot &amp; Pay {formatBDT(selectedSlot.fee)}
+                              Hold Slot &amp; Pay{' '}
+                              {formatBDT(pricePreview?.finalFee ?? selectedSlot.fee)}
                             </>
                           )}
                         </Button>

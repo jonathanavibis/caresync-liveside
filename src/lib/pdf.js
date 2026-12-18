@@ -45,7 +45,17 @@ export function downloadPaymentReceiptPdf(receipt) {
     'Paid At:',
     receipt.paidAt ? new Date(receipt.paidAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' }) + ' (Asia/Dhaka)' : '—'
   );
-  addRow('Amount Paid:', `${receipt.currency || 'BDT'} ${Number(receipt.amount || 0).toLocaleString('en-BD')}`);
+  if (Number(receipt.discountAmount) > 0) {
+    addRow(
+      'Original Consultation Fee:',
+      `${receipt.currency || 'BDT'} ${Number(receipt.originalFee || 0).toLocaleString('en-BD')}`
+    );
+    addRow(
+      'Membership Discount:',
+      `-${receipt.currency || 'BDT'} ${Number(receipt.discountAmount).toLocaleString('en-BD')} (${receipt.discountPercent}% - ${receipt.membershipPlanSnapshot})`
+    );
+  }
+  addRow('Final Amount Paid:', `${receipt.currency || 'BDT'} ${Number(receipt.amount || 0).toLocaleString('en-BD')}`);
 
   y += 10;
   doc.setDrawColor(226, 232, 240);

@@ -40,10 +40,14 @@ function DashboardSidebarNav() {
     .slice(0, 2)
     .toUpperCase();
 
-  const activePlan =
-    user.subscription?.status === 'active'
-      ? PLAN_LABELS[user.subscription.plan] || 'CareSync Plus'
-      : 'Basic Plan';
+  const isActiveMembership =
+    user.membership?.status === 'active' &&
+    user.membership?.plan !== 'free' &&
+    (!user.membership?.expiresAt || new Date(user.membership.expiresAt) > new Date());
+
+  const activePlan = isActiveMembership
+    ? PLAN_LABELS[user.membership.plan] || user.membership.planName || 'CareSync Plus'
+    : 'Basic Plan';
 
   const patientLinks = [
     {
@@ -61,10 +65,10 @@ function DashboardSidebarNav() {
       active: pathname === '/dashboard/patient' && currentTab === 'payments',
     },
     {
-      href: '/dashboard/patient?tab=subscription',
-      label: 'Subscription',
+      href: '/dashboard/patient?tab=membership',
+      label: 'Membership',
       icon: Crown,
-      active: pathname === '/dashboard/patient' && currentTab === 'subscription',
+      active: pathname === '/dashboard/patient' && currentTab === 'membership',
     },
     {
       href: '/doctors',
@@ -159,7 +163,7 @@ function DashboardSidebarNav() {
             </Badge>
             {user.role === 'patient' && (
               <Badge
-                variant={user.subscription?.status === 'active' ? 'success' : 'outline'}
+                variant={isActiveMembership ? 'success' : 'outline'}
                 className="text-[11px]"
               >
                 <Crown className="h-3 w-3" />

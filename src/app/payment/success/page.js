@@ -180,7 +180,19 @@ function PaymentSuccessContent() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Amount Paid</p>
-              <p className="font-bold text-primary">{formatBDT(payment?.amount)}</p>
+              {appt?.discountAmount > 0 ? (
+                <div className="space-y-0.5">
+                  <p className="text-xs text-muted-foreground line-through">
+                    {formatBDT(appt.originalFee)}
+                  </p>
+                  <p className="font-bold text-primary">{formatBDT(payment?.amount)}</p>
+                  <p className="text-[11px] font-medium text-emerald-600">
+                    {appt.discountPercent}% Member Discount (-{formatBDT(appt.discountAmount)})
+                  </p>
+                </div>
+              ) : (
+                <p className="font-bold text-primary">{formatBDT(payment?.amount)}</p>
+              )}
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Payment Status</p>
