@@ -774,7 +774,7 @@ export function AdminDashboardView({ activeTab = 'overview' }) {
                       <p className="text-sm font-semibold">
                         {p.patient?.name} → {p.doctor?.user?.name}
                       </p>
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="break-all font-mono text-xs text-muted-foreground">
                         Txn: {p.transactionId}
                       </p>
                     </div>

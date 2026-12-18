@@ -201,15 +201,15 @@ function PaymentSuccessContent() {
           </div>
 
           {appt?.meetingLink && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-secondary/50 p-4 text-sm">
-              <div className="flex items-center gap-2.5">
-                <Video className="h-5 w-5 text-primary" />
-                <div>
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-primary/30 bg-secondary/50 p-4 text-sm sm:flex-row sm:items-center">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Video className="h-5 w-5 shrink-0 text-primary" />
+                <div className="min-w-0">
                   <p className="font-semibold">Online Telehealth Room Ready</p>
                   <p className="truncate text-xs text-muted-foreground">{appt.meetingLink}</p>
                 </div>
               </div>
-              <Button size="sm" variant="outline" asChild>
+              <Button size="sm" variant="outline" className="w-fit shrink-0" asChild>
                 <a href={appt.meetingLink} target="_blank" rel="noopener noreferrer">
                   Join Link
                 </a>

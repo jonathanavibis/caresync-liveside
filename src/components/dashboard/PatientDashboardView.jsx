@@ -635,7 +635,7 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
                           Reg: {pay.doctor?.registrationNumber}
                         </span>
                       </p>
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="break-all font-mono text-xs text-muted-foreground">
                         Txn: {pay.transactionId}
                       </p>
                     </div>

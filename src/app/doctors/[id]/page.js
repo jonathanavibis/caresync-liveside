@@ -193,7 +193,7 @@ export default function DoctorDetailsPage() {
             </div>
           )}
 
-          <div className="flex-1 space-y-3">
+          <div className="min-w-0 flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{doctor.department?.name}</Badge>
               <Badge variant="success">
@@ -231,7 +231,7 @@ export default function DoctorDetailsPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/40 p-4 text-left sm:min-w-44 sm:text-right">
+          <div className="w-full rounded-xl border border-border bg-muted/40 p-4 text-left sm:w-auto sm:min-w-44 sm:text-right">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Consultation Fee
             </p>

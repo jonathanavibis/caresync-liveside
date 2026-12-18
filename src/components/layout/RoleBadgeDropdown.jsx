@@ -88,7 +88,7 @@ export function RoleBadgeDropdown({ onNavigate }) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-2.5 rounded-full border border-border bg-card py-1 pl-1.5 pr-3 text-sm transition-colors hover:border-primary/50 hover:bg-muted/60 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-full border border-border bg-card p-1 text-sm transition-colors hover:border-primary/50 hover:bg-muted/60 cursor-pointer sm:gap-2.5 sm:py-1 sm:pl-1.5 sm:pr-3"
         aria-expanded={open}
         aria-haspopup="menu"
       >
@@ -96,20 +96,20 @@ export function RoleBadgeDropdown({ onNavigate }) {
           <img
             src={user.avatarUrl}
             alt={user.name}
-            className="h-7 w-7 rounded-full object-cover"
+            className="h-7 w-7 shrink-0 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
             {initials}
           </span>
         )}
         <span className="hidden max-w-28 truncate font-medium text-foreground sm:inline">
           {user.name}
         </span>
-        <Badge variant={roleInfo.variant} className="px-2 py-0 text-[11px]">
+        <Badge variant={roleInfo.variant} className="hidden px-2 py-0 text-[11px] sm:inline-flex">
           {roleInfo.label}
         </Badge>
-        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+        <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" />
       </button>
 
       {open && (

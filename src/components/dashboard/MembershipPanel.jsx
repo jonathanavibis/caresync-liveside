@@ -235,7 +235,7 @@ export function MembershipPanel({ returnBasePath = '/dashboard/patient?tab=membe
                         </strong>
                       </span>
                       {m?.transactionId && (
-                        <span className="font-mono">Txn: {m.transactionId}</span>
+                        <span className="break-all font-mono">Txn: {m.transactionId}</span>
                       )}
                     </>
                   ) : (

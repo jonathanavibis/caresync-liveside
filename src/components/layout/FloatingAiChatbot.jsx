@@ -110,7 +110,7 @@ export function FloatingAiChatbot() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -118,7 +118,7 @@ export function FloatingAiChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="flex h-[510px] max-h-[calc(100vh-6.5rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:w-96"
+            className="flex h-[510px] max-h-[calc(100dvh-5.75rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:w-96"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
@@ -258,12 +258,12 @@ export function FloatingAiChatbot() {
         )}
       </AnimatePresence>
 
-      {/* Circular Launcher at rest, smoothly expands to full pill on hover */}
+      {/* Circular Launcher at rest, smoothly expands to full pill on desktop hover */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Close AI Chat' : 'Open CareSync AI Chat'}
-        className="group flex h-14 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg ring-4 ring-primary/15 transition-all duration-300 hover:bg-primary/95 hover:shadow-xl cursor-pointer"
+        className="group flex h-12 items-center justify-center rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-lg ring-4 ring-primary/15 transition-all duration-300 hover:bg-primary/95 hover:shadow-xl cursor-pointer sm:h-14 sm:px-4"
       >
         <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
           {open ? (
@@ -280,7 +280,7 @@ export function FloatingAiChatbot() {
         </span>
 
         {!open && (
-          <span className="flex max-w-0 items-center overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:ml-2.5 group-hover:max-w-[180px] group-hover:opacity-100">
+          <span className="hidden max-w-0 items-center overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 sm:flex sm:group-hover:ml-2.5 sm:group-hover:max-w-[180px] sm:group-hover:opacity-100">
             <span>AI Health Chat</span>
             <Badge
               variant="secondary"
