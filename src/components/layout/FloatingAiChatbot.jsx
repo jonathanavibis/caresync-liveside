@@ -24,15 +24,15 @@ const INITIAL_GREETING = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Hello! I am CareSync AI Care Companion. Tell me how you are feeling today (in English or বাংলা) and I can guide you to the right verified specialist.',
+    'Hello! I am CareSync AI Care Companion. Ask me about symptoms, CareSync bookings or memberships, or which verified doctor fits your needs (in English or বাংলা).',
   suggestedDepartment: null,
   isEmergency: false,
 };
 
 const QUICK_PROMPTS = [
   'I have a mild fever and headache',
-  'Which doctor for knee pain?',
-  'আমার স্কিনে র‍্যাশ হয়েছে',
+  'How do CareSync memberships work?',
+  'আমার স্কিনে র‍্যাশ হয়েছে, কোন ডাক্তার দেখাব?',
 ];
 
 export function FloatingAiChatbot() {
@@ -84,15 +84,17 @@ export function FloatingAiChatbot() {
         },
       ]);
     } catch (err) {
-      toast.error(err.message || 'CareSync AI Companion is temporarily unavailable');
+      const msg = err.message || 'CareSync AI Companion is temporarily unavailable';
+      toast.error(msg);
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
           content:
-            err.message ||
-            'I could not reach the AI service right now. You can browse verified doctors directly from Find Specialists.',
+            err.status === 400
+              ? msg
+              : 'I could not reach the AI service right now. You can browse verified specialists anytime from Find Specialists.',
           suggestedDepartment: null,
           isEmergency: false,
         },
@@ -116,7 +118,7 @@ export function FloatingAiChatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="flex h-[500px] max-h-[calc(100vh-6.5rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:w-96"
+            className="flex h-[510px] max-h-[calc(100vh-6.5rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:w-96"
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-primary px-4 py-3 text-primary-foreground">
@@ -129,7 +131,7 @@ export function FloatingAiChatbot() {
                     <p className="text-sm font-bold leading-none">CareSync AI Chat</p>
                     <span className="h-2 w-2 rounded-full bg-emerald-300" />
                   </div>
-                  <p className="mt-1 text-[11px] opacity-90">Patient Care Companion</p>
+                  <p className="mt-1 text-[11px] opacity-90">Fast Care Companion</p>
                 </div>
               </div>
 
@@ -221,7 +223,7 @@ export function FloatingAiChatbot() {
               {sending && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-                  <span>CareSync AI is typing...</span>
+                  <span>CareSync AI is replying...</span>
                 </div>
               )}
               <div ref={scrollEndRef} />
@@ -238,7 +240,7 @@ export function FloatingAiChatbot() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about symptoms or doctors..."
+                placeholder="Ask anything about health or CareSync..."
                 disabled={sending}
                 className="h-9 text-xs sm:text-sm"
               />
@@ -256,14 +258,14 @@ export function FloatingAiChatbot() {
         )}
       </AnimatePresence>
 
-      {/* Corner Floating Launcher Button */}
+      {/* Circular Launcher at rest, smoothly expands to full pill on hover */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? 'Close AI Chat' : 'Open CareSync AI Chat'}
-        className="group flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg ring-4 ring-primary/15 transition-all hover:scale-105 hover:bg-primary/95 cursor-pointer"
+        className="group flex h-14 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-lg ring-4 ring-primary/15 transition-all duration-300 hover:bg-primary/95 hover:shadow-xl cursor-pointer"
       >
-        <span className="relative flex h-6 w-6 items-center justify-center">
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
           {open ? (
             <X className="h-5 w-5" />
           ) : (
@@ -276,15 +278,18 @@ export function FloatingAiChatbot() {
             </>
           )}
         </span>
-        <span className="hidden sm:inline">{open ? 'Close Chat' : 'AI Health Chat'}</span>
+
         {!open && (
-          <Badge
-            variant="secondary"
-            className="hidden bg-white/20 px-1.5 py-0 text-[10px] text-primary-foreground sm:inline-flex"
-          >
-            <Sparkles className="mr-0.5 h-2.5 w-2.5" />
-            AI
-          </Badge>
+          <span className="flex max-w-0 items-center overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:ml-2.5 group-hover:max-w-[180px] group-hover:opacity-100">
+            <span>AI Health Chat</span>
+            <Badge
+              variant="secondary"
+              className="ml-2 bg-white/20 px-1.5 py-0 text-[10px] text-primary-foreground"
+            >
+              <Sparkles className="mr-0.5 h-2.5 w-2.5" />
+              AI
+            </Badge>
+          </span>
         )}
       </button>
     </div>
