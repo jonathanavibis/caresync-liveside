@@ -1,13 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, Building2, MapPin, Star, Video } from 'lucide-react';
+import { BadgeCheck, Building2, Heart, MapPin, Star, Video } from 'lucide-react';
+import { toast } from 'sonner';
+import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { formatBDT } from '@/lib/utils';
 
-export function DoctorCard({ doctor }) {
+export function DoctorCard({ doctor, onWishlistChange }) {
+  const { user, setSession, doctorProfile } = useAuth();
+  const [savingWish, setSavingWish] = useState(false);
+
   const name = doctor?.user?.name || 'Verified Specialist';
   const avatarUrl = doctor?.user?.avatarUrl || '';
   const deptName = doctor?.department?.name || 'General Medicine';
@@ -19,6 +26,37 @@ export function DoctorCard({ doctor }) {
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+  const isSaved = Boolean(
+    user?.wishlist?.some((id) => String(id) === String(doctor?._id))
+  );
+
+  async function handleToggleWishlist() {
+    if (!user) {
+      toast.info('Sign in as a Patient to save doctors to your wishlist');
+      return;
+    }
+    if (user.role !== 'patient') {
+      toast.info('Wishlist is available for Patient accounts');
+      return;
+    }
+    setSavingWish(true);
+    try {
+      const res = await apiFetch(`/api/users/wishlist/${doctor._id}`, {
+        method: 'POST',
+      });
+      setSession({
+        user: { ...user, wishlist: res.wishlist || [] },
+        doctorProfile,
+      });
+      toast.success(res.message);
+      if (onWishlistChange) onWishlistChange(doctor._id, res.saved);
+    } catch (err) {
+      toast.error(err.message || 'Could not update wishlist');
+    } finally {
+      setSavingWish(false);
+    }
+  }
 
   return (
     <Card className="flex h-full flex-col transition-all hover:border-primary/40 hover:shadow-md">
@@ -51,6 +89,19 @@ export function DoctorCard({ doctor }) {
             <h3 className="mt-1.5 truncate text-base font-bold text-foreground">{name}</h3>
             <p className="truncate text-xs font-medium text-primary">{doctor.specialty}</p>
           </div>
+
+          <button
+            type="button"
+            disabled={savingWish}
+            onClick={handleToggleWishlist}
+            aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+            title={isSaved ? 'Remove from saved doctors' : 'Save doctor'}
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-rose-500 cursor-pointer"
+          >
+            <Heart
+              className={`h-4 w-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`}
+            />
+          </button>
         </div>
       </CardHeader>
 

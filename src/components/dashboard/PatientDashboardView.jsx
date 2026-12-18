@@ -28,6 +28,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState, ErrorState } from '@/components/shared/StateViews';
 import { MembershipPanel } from '@/components/dashboard/MembershipPanel';
+import { DoctorCard } from '@/components/shared/DoctorCard';
 
 const PLAN_NAMES = {
   free: 'CareSync Basic',
@@ -46,10 +47,15 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
   const { user } = useAuth();
   const router = useRouter();
   const activeTab =
-    initialTab === 'payments' || initialTab === 'membership' ? initialTab : 'appointments';
+    initialTab === 'payments' ||
+    initialTab === 'membership' ||
+    initialTab === 'wishlist'
+      ? initialTab
+      : 'appointments';
 
   const [appointments, setAppointments] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [wishlistDoctors, setWishlistDoctors] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,12 +74,14 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
     setLoading(true);
     setError('');
     try {
-      const [apptRes, payRes] = await Promise.all([
+      const [apptRes, payRes, wishRes] = await Promise.all([
         apiFetch('/api/appointments/mine'),
         apiFetch('/api/payments/mine'),
+        apiFetch('/api/users/wishlist'),
       ]);
       setAppointments(apptRes.appointments || []);
       setPayments(payRes.payments || []);
+      setWishlistDoctors(wishRes.doctors || []);
     } catch (err) {
       setError(err.message || 'Unable to load your appointments and payments.');
     } finally {
@@ -664,6 +672,42 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
 
       {activeTab === 'membership' && (
         <MembershipPanel returnBasePath="/dashboard/patient?tab=membership" />
+      )}
+
+      {activeTab === 'wishlist' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">
+              Saved Specialists ({wishlistDoctors.length})
+            </h2>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/doctors">Browse More Doctors</Link>
+            </Button>
+          </div>
+          {wishlistDoctors.length === 0 ? (
+            <EmptyState
+              icon={Stethoscope}
+              title="No saved doctors yet"
+              description="Tap the heart icon on any specialist card to bookmark them here for quick booking."
+              actionLabel="Find Specialists"
+              onAction={() => router.push('/doctors')}
+            />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              {wishlistDoctors.map((doc) => (
+                <DoctorCard
+                  key={doc._id}
+                  doctor={doc}
+                  onWishlistChange={(docId, saved) => {
+                    if (!saved) {
+                      setWishlistDoctors((prev) => prev.filter((d) => d._id !== docId));
+                    }
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

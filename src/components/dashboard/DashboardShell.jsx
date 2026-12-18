@@ -11,6 +11,7 @@ import {
   ClipboardList,
   CreditCard,
   Crown,
+  Heart,
   LifeBuoy,
   ReceiptText,
   ShieldCheck,
@@ -73,6 +74,12 @@ function DashboardSidebarNav() {
       label: 'Membership',
       icon: Crown,
       active: pathname === '/dashboard/patient' && currentTab === 'membership',
+    },
+    {
+      href: '/dashboard/patient?tab=wishlist',
+      label: 'Saved Doctors',
+      icon: Heart,
+      active: pathname === '/dashboard/patient' && currentTab === 'wishlist',
     },
     {
       href: '/doctors',
