@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { DoctorCard } from '@/components/shared/DoctorCard';
 import { DepartmentIcon } from '@/components/shared/DepartmentIcon';
+import { ScrollReveal } from '@/components/shared/MotionPrimitives';
 import { EmptyState, ErrorState, LoadingGridSkeleton } from '@/components/shared/StateViews';
 
 const WORKFLOW_STEPS = [
@@ -234,6 +235,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured Verified Doctors */}
+      <ScrollReveal>
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -274,8 +276,10 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Clinical Departments */}
+      <ScrollReveal>
       <section className="bg-muted/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -322,8 +326,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* 4-Step Workflow */}
+      <ScrollReveal>
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <Badge variant="secondary">Seamless Booking</Badge>
@@ -371,8 +377,10 @@ export default function HomePage() {
           </Button>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Patient Testimonials */}
+      <ScrollReveal>
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -411,6 +419,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </ScrollReveal>
     </div>
   );
 }

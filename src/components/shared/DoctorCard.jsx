@@ -9,6 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { motion } from 'motion/react';
 import { formatBDT } from '@/lib/utils';
 
 export function DoctorCard({ doctor, onWishlistChange }) {
@@ -59,6 +60,12 @@ export function DoctorCard({ doctor, onWishlistChange }) {
   }
 
   return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+      className="h-full"
+    >
     <Card className="flex h-full flex-col transition-all hover:border-primary/40 hover:shadow-md">
       <CardHeader className="pb-3">
         <div className="flex items-start gap-3.5">
@@ -158,5 +165,6 @@ export function DoctorCard({ doctor, onWishlistChange }) {
         </Button>
       </CardFooter>
     </Card>
+    </motion.div>
   );
 }

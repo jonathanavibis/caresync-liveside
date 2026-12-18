@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { FloatingAiChatbot } from '@/components/layout/FloatingAiChatbot';
+import { ScrollProgressBar } from '@/components/shared/MotionPrimitives';
 import { Toaster } from '@/components/ui/sonner';
 
 const geistSans = Geist({
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans`}
       >
         <AuthProvider>
+          <ScrollProgressBar />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
