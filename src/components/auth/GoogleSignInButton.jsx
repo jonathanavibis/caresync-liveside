@@ -7,8 +7,14 @@ import { useAuth } from '@/context/AuthContext';
 export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
   const { googleLogin } = useAuth();
   const containerRef = useRef(null);
+  const onSuccessRef = useRef(onSuccess);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+  }, [onSuccess]);
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
@@ -20,38 +26,49 @@ export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
     function initGsi() {
       if (cancelled || !window.google?.accounts?.id || !containerRef.current) return;
 
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: async (response) => {
-          if (!response?.credential) return;
-          setBusy(true);
-          try {
-            const data = await googleLogin(response.credential);
-            toast.success('Signed in with Google');
-            if (onSuccess) onSuccess(data);
-          } catch (err) {
-            toast.error(err.message || 'Google sign-in failed');
-          } finally {
-            setBusy(false);
-          }
-        },
-      });
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (response) => {
+            if (!response?.credential) {
+              toast.error('Google did not return a login token. Please try again.');
+              return;
+            }
+            setBusy(true);
+            try {
+              const data = await googleLogin(response.credential);
+              toast.success('Signed in with Google');
+              if (onSuccessRef.current) onSuccessRef.current(data);
+            } catch (err) {
+              toast.error(err.message || 'Google sign-in failed');
+            } finally {
+              setBusy(false);
+            }
+          },
+          use_fedcm_for_prompt: false,
+        });
 
-      const targetWidth = Math.max(
-        240,
-        Math.min(398, containerRef.current.clientWidth || 360)
-      );
+        const targetWidth = Math.max(
+          240,
+          Math.min(398, containerRef.current.clientWidth || 360)
+        );
 
-      containerRef.current.innerHTML = '';
-      window.google.accounts.id.renderButton(containerRef.current, {
-        theme: 'outline',
-        size: 'large',
-        width: targetWidth,
-        text: label,
-        shape: 'rectangular',
-        logo_alignment: 'center',
-      });
-      setReady(true);
+        containerRef.current.innerHTML = '';
+        window.google.accounts.id.renderButton(containerRef.current, {
+          theme: 'outline',
+          size: 'large',
+          width: targetWidth,
+          text: label,
+          shape: 'rectangular',
+          logo_alignment: 'center',
+        });
+        setLoadError('');
+        setReady(true);
+      } catch (err) {
+        if (!cancelled) {
+          setLoadError(err?.message || 'Unable to initialize Google Sign-In');
+        }
+      }
     }
 
     if (window.google?.accounts?.id) {
@@ -63,10 +80,15 @@ export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
 
     const existingScript = document.querySelector('script[data-gsi="true"]');
     if (existingScript) {
+      const handleError = () => {
+        if (!cancelled) setLoadError('Google Sign-In script was blocked or failed to load.');
+      };
       existingScript.addEventListener('load', initGsi);
+      existingScript.addEventListener('error', handleError);
       return () => {
         cancelled = true;
         existingScript.removeEventListener('load', initGsi);
+        existingScript.removeEventListener('error', handleError);
       };
     }
 
@@ -76,12 +98,15 @@ export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
     script.defer = true;
     script.dataset.gsi = 'true';
     script.onload = initGsi;
+    script.onerror = () => {
+      if (!cancelled) setLoadError('Google Sign-In script was blocked or failed to load.');
+    };
     document.head.appendChild(script);
 
     return () => {
       cancelled = true;
     };
-  }, [clientId, googleLogin, label, onSuccess]);
+  }, [clientId, googleLogin, label]);
 
   if (!clientId) {
     return null;
@@ -95,8 +120,11 @@ export function GoogleSignInButton({ onSuccess, label = 'signin_with' }) {
           busy ? 'pointer-events-none opacity-60' : ''
         }`}
       />
-      {!ready && (
+      {!ready && !loadError && (
         <p className="text-xs text-muted-foreground">Loading Google Sign-In...</p>
+      )}
+      {loadError && (
+        <p className="text-center text-xs text-destructive">{loadError}</p>
       )}
     </div>
   );
