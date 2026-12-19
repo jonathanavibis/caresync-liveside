@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export function LoadingGridSkeleton({ count = 6, columnsClass = 'md:grid-cols-2 lg:grid-cols-3' }) {
   return (
-    <div className={`grid gap-6 ${columnsClass}`}>
+    <div className={`grid grid-cols-1 gap-6 ${columnsClass}`}>
       {Array.from({ length: count }).map((_, idx) => (
         <Card key={idx} className="flex h-full flex-col overflow-hidden">
           <CardContent className="flex flex-1 flex-col gap-4 p-6">

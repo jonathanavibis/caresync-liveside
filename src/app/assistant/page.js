@@ -307,7 +307,7 @@ export default function AiHealthAssistantPage() {
               </Link>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {(triage.suggestedDoctors || []).map((doc) => (
                 <DoctorCard key={doc._id} doctor={doc} />
               ))}

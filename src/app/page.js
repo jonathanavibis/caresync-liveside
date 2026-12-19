@@ -294,7 +294,7 @@ export default function HomePage() {
               onAction={() => router.push('/doctors')}
             />
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {featuredDoctors.map((doctor) => (
                 <DoctorCard key={doctor._id} doctor={doctor} />
               ))}
@@ -325,9 +325,13 @@ export default function HomePage() {
             </Button>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {departments.map((dept) => (
-              <Link key={dept._id} href={`/doctors?department=${dept.slug}`} className="group">
+              <Link
+                key={dept._id}
+                href={`/doctors?department=${dept.slug}`}
+                className="group block min-w-0"
+              >
                 <Card className="flex h-full flex-col transition-all group-hover:border-primary/40 group-hover:shadow-md">
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -367,7 +371,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {WORKFLOW_STEPS.map((item) => {
             const Icon = item.icon;
             return (
@@ -456,7 +460,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((item) => (
             <Card key={item.patient} className="flex h-full flex-col">
               <CardHeader className="pb-3">

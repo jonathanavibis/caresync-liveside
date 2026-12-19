@@ -293,7 +293,7 @@ export function MembershipPanel({ returnBasePath = '/dashboard/patient?tab=membe
       )}
 
       {/* Membership Plan Cards */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {plans.map((plan) => {
           const isCurrent = isPaidActive ? m?.plan === plan.id : plan.id === 'free';
           const blockedByOtherActive = isPaidActive && m?.plan !== plan.id && plan.price > 0;

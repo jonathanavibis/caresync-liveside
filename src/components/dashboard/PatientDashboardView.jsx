@@ -693,7 +693,7 @@ export function PatientDashboardView({ initialTab = 'appointments' }) {
               onAction={() => router.push('/doctors')}
             />
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {wishlistDoctors.map((doc) => (
                 <DoctorCard
                   key={doc._id}

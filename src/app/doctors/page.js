@@ -249,7 +249,7 @@ function DoctorsDirectoryContent() {
         />
       ) : (
         <>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {doctors.map((doctor) => (
               <DoctorCard key={doctor._id} doctor={doctor} />
             ))}

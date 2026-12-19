@@ -119,7 +119,7 @@ export default function ContactPage() {
         </Button>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Support Ticket Form */}
         <div className="space-y-6 lg:col-span-7">
           <Card>

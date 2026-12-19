@@ -60,7 +60,7 @@ export default function HowItWorksPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {STEPS.map((step) => {
           const Icon = step.icon;
           return (
@@ -84,7 +84,7 @@ export default function HowItWorksPage() {
         })}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <Card className="flex h-full flex-col">
           <CardHeader>
             <CalendarClock className="h-7 w-7 text-primary" />
