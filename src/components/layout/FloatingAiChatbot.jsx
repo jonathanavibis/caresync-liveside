@@ -35,6 +35,43 @@ const QUICK_PROMPTS = [
   'আমার স্কিনে র‍্যাশ হয়েছে, কোন ডাক্তার দেখাব?',
 ];
 
+function renderFormattedText(text) {
+  const lines = String(text || '').split('\n');
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, i) => {
+        const trimmed = line.trim();
+        if (!trimmed) return null;
+
+        const isBullet = /^[-*•]\s+/.test(trimmed);
+        const content = isBullet ? trimmed.replace(/^[-*•]\s+/, '') : trimmed;
+        const segments = content.split(/(\*\*[^*]+\*\*)/g);
+
+        const rendered = segments.map((seg, idx) =>
+          seg.startsWith('**') && seg.endsWith('**') ? (
+            <strong key={idx} className="font-semibold text-foreground">
+              {seg.slice(2, -2)}
+            </strong>
+          ) : (
+            <span key={idx}>{seg}</span>
+          )
+        );
+
+        if (isBullet) {
+          return (
+            <div key={i} className="flex items-start gap-2 pl-1">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+              <span>{rendered}</span>
+            </div>
+          );
+        }
+
+        return <p key={i}>{rendered}</p>;
+      })}
+    </div>
+  );
+}
+
 export function FloatingAiChatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_GREETING]);
@@ -188,7 +225,11 @@ export function FloatingAiChatbot() {
                           Urgent Warning
                         </p>
                       )}
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      {isUser ? (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      ) : (
+                        renderFormattedText(msg.content)
+                      )}
                     </div>
 
                     {msg.suggestedDepartment && (
