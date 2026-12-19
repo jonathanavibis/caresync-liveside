@@ -3,7 +3,7 @@
 CareSync is a role-based doctor booking, telehealth coordination, membership, and AI-assisted triage platform built with **Next.js App Router (JavaScript)**, **Tailwind CSS v4**, **shadcn/ui**, **Motion**, **lucide-react**, **Sonner**, and **jsPDF**.
 
 ## Live Links
-- **Frontend:** https://caresync-liveside.vercel.app
+- **Frontend:** https://caresync-clinics.vercel.app
 - **Backend API:** https://caresync-backend-one.vercel.app
 - **Backend Repo:** https://github.com/jonathanavibis/caresync-backend
 
